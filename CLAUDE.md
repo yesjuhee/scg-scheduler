@@ -47,7 +47,7 @@ SCG 동아리 운영진이 회원들의 상주 시간표를 편성하는 웹 애
 
 ### Backend
 
-- 패키지: com.scg.schedule.{도메인}
+- 패키지: scg.backend.{도메인}
 - 계층: Entity → Repository → Service → Controller
 - DTO: {도메인}/dto/ 하위, Request/Response suffix
 - 예외: GlobalExceptionHandler에서 통합 처리

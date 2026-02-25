@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: scg-schedule
+  datasource:
+    url: jdbc:mysql://localhost:13306/scg_schedule?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
