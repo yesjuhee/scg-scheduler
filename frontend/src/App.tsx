@@ -17,7 +17,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-50">
       <nav className="bg-white border-b border-gray-200 px-6">
-        <div className="flex gap-0">
+        <div className="max-w-4xl mx-auto flex gap-0">
           {TABS.map(t => (
             <button
               key={t.key}
@@ -34,9 +34,11 @@ function App() {
         </div>
       </nav>
 
-      {tab === 'members' && <MemberList />}
-      {tab === 'availability' && <AvailabilityEditor />}
-      {tab === 'assignment' && <AssignmentView />}
+      <div className="max-w-4xl mx-auto">
+        {tab === 'members' && <MemberList />}
+        {tab === 'availability' && <AvailabilityEditor />}
+        {tab === 'assignment' && <AssignmentView />}
+      </div>
     </div>
   )
 }

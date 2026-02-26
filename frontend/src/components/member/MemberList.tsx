@@ -78,14 +78,14 @@ export function MemberList() {
                 <td className="px-4 py-2 flex gap-2 justify-end">
                   <button
                     onClick={() => openEdit(member)}
-                    className="text-xs text-blue-600 hover:underline"
+                    className="text-xs px-2 py-1 rounded border border-blue-200 text-blue-600 hover:bg-blue-50 transition-colors"
                   >
                     수정
                   </button>
                   {member.isActive && (
                     <button
                       onClick={() => handleDelete(member)}
-                      className="text-xs text-red-500 hover:underline"
+                      className="text-xs px-2 py-1 rounded border border-red-200 text-red-500 hover:bg-red-50 transition-colors"
                     >
                       비활성화
                     </button>
