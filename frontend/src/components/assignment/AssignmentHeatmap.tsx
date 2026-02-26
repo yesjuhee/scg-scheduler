@@ -108,10 +108,10 @@ export function AssignmentHeatmap({
                       a => a.dayOfWeek === day.key && a.timeSlot === slot.key
                     )
                     return (
-                      <td key={key} className="p-1">
+                      <td key={key} className="p-1 h-px">
                         <button
                           onClick={() => onSelect(day.key, slot.key)}
-                          className={`w-full min-h-10 rounded border border-gray-200 transition-colors cursor-pointer flex flex-col gap-0.5 p-1 ${isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : 'hover:bg-gray-50'}`}
+                          className={`w-full h-full min-h-10 rounded border border-gray-200 transition-colors cursor-pointer flex flex-col gap-0.5 p-1 ${isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : 'hover:bg-gray-50'}`}
                         >
                           {assignedMembers.map(m => {
                             const colorStyle = getMemberColor(m.memberId)
