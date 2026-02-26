@@ -36,6 +36,11 @@ export function AssignmentPanel({
   const deleteAssignment = useDeleteAssignment()
   const confirmAssignment = useConfirmAssignment()
 
+  const handleAssign = async (memberId: number) => {
+    const created = await createAssignment.mutateAsync({ memberId, dayOfWeek, timeSlot, semester })
+    confirmAssignment.mutate(created.id)
+  }
+
   const slotAvailabilities = availabilities.filter(
     a => a.dayOfWeek === dayOfWeek && a.timeSlot === timeSlot
   )
@@ -53,16 +58,8 @@ export function AssignmentPanel({
     .filter(({ member }) => !assignedMemberIds.has(member.id))
     .sort((a, b) => (b.isPreferred ? 1 : 0) - (a.isPreferred ? 1 : 0))
 
-  const handleAssign = (memberId: number) => {
-    createAssignment.mutate({ memberId, dayOfWeek, timeSlot, semester })
-  }
-
   const handleDelete = (id: number) => {
     deleteAssignment.mutate(id)
-  }
-
-  const handleConfirm = (id: number) => {
-    confirmAssignment.mutate(id)
   }
 
   return (
@@ -78,31 +75,17 @@ export function AssignmentPanel({
         {slotAssignments.length === 0 ? (
           <p className="text-xs text-gray-400">배정된 회원이 없습니다.</p>
         ) : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {slotAssignments.map(a => (
               <li key={a.id} className="flex items-center justify-between text-sm">
-                <span className={a.isConfirmed ? 'font-medium text-green-700' : 'text-gray-700'}>
-                  {a.memberName}
-                  {a.isConfirmed && <span className="ml-1 text-xs text-green-600">✓ 확정</span>}
-                </span>
-                <div className="flex gap-2">
-                  {!a.isConfirmed && (
-                    <button
-                      onClick={() => handleConfirm(a.id)}
-                      disabled={confirmAssignment.isPending}
-                      className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
-                    >
-                      확정
-                    </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(a.id)}
-                    disabled={deleteAssignment.isPending}
-                    className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50"
-                  >
-                    취소
-                  </button>
-                </div>
+                <span className="text-gray-700">{a.memberName}</span>
+                <button
+                  onClick={() => handleDelete(a.id)}
+                  disabled={deleteAssignment.isPending}
+                  className="text-xs px-2 py-1 rounded border border-red-200 text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
+                >
+                  취소
+                </button>
               </li>
             ))}
           </ul>
@@ -116,7 +99,7 @@ export function AssignmentPanel({
         {availableMembers.length === 0 ? (
           <p className="text-xs text-gray-400">배정 가능한 회원이 없습니다.</p>
         ) : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {availableMembers.map(({ member, isPreferred }) => (
               <li key={member.id} className="flex items-center justify-between text-sm">
                 <span className="text-gray-700">
@@ -126,8 +109,8 @@ export function AssignmentPanel({
                 </span>
                 <button
                   onClick={() => handleAssign(member.id)}
-                  disabled={createAssignment.isPending}
-                  className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                  disabled={createAssignment.isPending || confirmAssignment.isPending}
+                  className="text-xs px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   배정
                 </button>

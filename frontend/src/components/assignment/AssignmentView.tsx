@@ -5,6 +5,7 @@ import { useMembers } from '../../hooks/useMember'
 import type { DayOfWeek, TimeSlot } from '../../types/availability'
 import { AssignmentHeatmap } from './AssignmentHeatmap'
 import { AssignmentPanel } from './AssignmentPanel'
+import { MemberAssignmentSummary } from './MemberAssignmentSummary'
 
 type ViewMode = 'availability' | 'preferred' | 'assignment'
 
@@ -62,24 +63,32 @@ export function AssignmentView() {
         </div>
       </div>
 
-      <AssignmentHeatmap
-        availabilities={availabilities}
-        assignments={assignments}
-        viewMode={viewMode}
-        selectedSlot={selectedSlot}
-        onSelect={handleSelect}
-      />
+      <div className="flex gap-6 items-start">
+        <div className="flex-1 min-w-0">
+          <AssignmentHeatmap
+            availabilities={availabilities}
+            assignments={assignments}
+            viewMode={viewMode}
+            selectedSlot={selectedSlot}
+            onSelect={handleSelect}
+          />
 
-      {selectedSlot && (
-        <AssignmentPanel
-          dayOfWeek={selectedSlot.dayOfWeek}
-          timeSlot={selectedSlot.timeSlot}
-          semester={semester}
-          availabilities={availabilities}
-          assignments={assignments}
-          members={members}
-        />
-      )}
+          {selectedSlot && (
+            <AssignmentPanel
+              dayOfWeek={selectedSlot.dayOfWeek}
+              timeSlot={selectedSlot.timeSlot}
+              semester={semester}
+              availabilities={availabilities}
+              assignments={assignments}
+              members={members}
+            />
+          )}
+        </div>
+
+        <div className="w-52 shrink-0">
+          <MemberAssignmentSummary assignments={assignments} members={members} />
+        </div>
+      </div>
     </div>
   )
 }

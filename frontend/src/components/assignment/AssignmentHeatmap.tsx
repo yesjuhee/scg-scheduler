@@ -27,7 +27,7 @@ interface AssignmentHeatmapProps {
   onSelect: (dayOfWeek: DayOfWeek, timeSlot: TimeSlot) => void
 }
 
-function getCellColor(count: number, viewMode: ViewMode, isConfirmedAll: boolean): string {
+function getCellColor(count: number, viewMode: ViewMode): string {
   if (count === 0) return 'bg-white border-gray-200'
   if (viewMode === 'availability') {
     if (count >= 5) return 'bg-blue-400 border-blue-500'
@@ -42,10 +42,9 @@ function getCellColor(count: number, viewMode: ViewMode, isConfirmedAll: boolean
     return 'bg-yellow-100 border-yellow-200'
   }
   // assignment
-  if (isConfirmedAll) return 'bg-green-500 border-green-600'
-  if (count >= 3) return 'bg-green-300 border-green-400'
-  if (count >= 2) return 'bg-green-200 border-green-300'
-  return 'bg-green-100 border-green-200'
+  if (count >= 3) return 'bg-green-400 border-green-500'
+  if (count >= 2) return 'bg-green-300 border-green-400'
+  return 'bg-green-200 border-green-300'
 }
 
 export function AssignmentHeatmap({
@@ -78,7 +77,6 @@ export function AssignmentHeatmap({
                   selectedSlot?.dayOfWeek === day.key && selectedSlot?.timeSlot === slot.key
 
                 let count = 0
-                let isConfirmedAll = false
 
                 if (viewMode === 'availability') {
                   count = availabilities.filter(
@@ -89,14 +87,12 @@ export function AssignmentHeatmap({
                     a => a.dayOfWeek === day.key && a.timeSlot === slot.key && a.isPreferred
                   ).length
                 } else {
-                  const slotAssignments = assignments.filter(
+                  count = assignments.filter(
                     a => a.dayOfWeek === day.key && a.timeSlot === slot.key
-                  )
-                  count = slotAssignments.length
-                  isConfirmedAll = count > 0 && slotAssignments.every(a => a.isConfirmed)
+                  ).length
                 }
 
-                const colorClass = getCellColor(count, viewMode, isConfirmedAll)
+                const colorClass = getCellColor(count, viewMode)
                 const selectedClass = isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : ''
 
                 return (
