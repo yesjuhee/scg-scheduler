@@ -1,5 +1,6 @@
 package scg.backend.member.service;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,8 +12,6 @@ import scg.backend.member.dto.MemberResponse;
 import scg.backend.member.dto.MemberUpdateRequest;
 import scg.backend.member.repository.MemberRepository;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -20,30 +19,32 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
 
-    public List<MemberResponse> getMembers(boolean activeOnly) {
-        List<Member> members = activeOnly
+    public List<MemberResponse> getMembers(final boolean activeOnly) {
+        final List<Member> members = activeOnly
                 ? memberRepository.findAllByIsActiveTrue()
                 : memberRepository.findAll();
-        return members.stream().map(MemberResponse::from).toList();
+        return members.stream()
+                .map(MemberResponse::new)
+                .toList();
     }
 
     @Transactional
-    public MemberResponse createMember(MemberCreateRequest request) {
-        Member member = Member.of(request.name(), request.cohort());
-        return MemberResponse.from(memberRepository.save(member));
+    public MemberResponse createMember(final MemberCreateRequest request) {
+        final Member member = memberRepository.save(new Member(request.name(), request.cohort()));
+        return new MemberResponse(member);
     }
 
     @Transactional
-    public MemberResponse updateMember(Long id, MemberUpdateRequest request) {
-        Member member = memberRepository.findById(id)
+    public MemberResponse updateMember(final Long id, final MemberUpdateRequest request) {
+        final Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         member.update(request.name(), request.cohort());
-        return MemberResponse.from(member);
+        return new MemberResponse(member);
     }
 
     @Transactional
-    public void deleteMember(Long id) {
-        Member member = memberRepository.findById(id)
+    public void deleteMember(final Long id) {
+        final Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         member.deactivate();
     }

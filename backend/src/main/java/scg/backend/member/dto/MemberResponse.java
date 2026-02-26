@@ -6,8 +6,8 @@ import java.time.LocalDateTime;
 
 public record MemberResponse(Long id, String name, Integer cohort, Boolean isActive, LocalDateTime createdAt) {
 
-    public static MemberResponse from(Member member) {
-        return new MemberResponse(
+    public MemberResponse(final Member member) {
+        this(
                 member.getId(),
                 member.getName(),
                 member.getCohort(),

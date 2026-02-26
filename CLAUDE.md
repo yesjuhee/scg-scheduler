@@ -51,6 +51,9 @@ SCG 동아리 운영진이 회원들의 상주 시간표를 편성하는 웹 애
 - 계층: Entity → Repository → Service → Controller
 - DTO: {도메인}/dto/ 하위, Request/Response suffix
 - 예외: GlobalExceptionHandler에서 통합 처리
+- `final`: 로컬 변수, 메서드 파라미터에 기본 사용
+- 생성자 선호: 정적 팩터리 메서드(`of`, `from`) 대신 생성자 사용 (필요한 경우 제외)
+- Stream 스타일: `.stream()` 이후 각 메서드 체인을 한 줄씩 작성
 
 ### Frontend
 

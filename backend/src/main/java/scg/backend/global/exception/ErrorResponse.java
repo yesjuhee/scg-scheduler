@@ -2,7 +2,7 @@ package scg.backend.global.exception;
 
 public record ErrorResponse(String code, String message) {
 
-    public static ErrorResponse of(ErrorCode errorCode) {
-        return new ErrorResponse(errorCode.name(), errorCode.getMessage());
+    public ErrorResponse(final ErrorCode errorCode) {
+        this(errorCode.name(), errorCode.getMessage());
     }
 }

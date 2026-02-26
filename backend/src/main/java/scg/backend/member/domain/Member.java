@@ -1,13 +1,18 @@
 package scg.backend.member.domain;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "members")
@@ -33,19 +38,21 @@ public class Member {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public static Member of(String name, Integer cohort) {
-        Member member = new Member();
-        member.name = name;
-        member.cohort = cohort;
-        return member;
+    public Member(final String name, final Integer cohort) {
+        this.name = name;
+        this.cohort = cohort;
     }
 
-    public void update(String name, Integer cohort) {
+    public void update(final String name, final Integer cohort) {
         this.name = name;
         this.cohort = cohort;
     }
 
     public void deactivate() {
         this.isActive = false;
+    }
+    
+    public boolean isActive() {
+        return this.isActive;
     }
 }
