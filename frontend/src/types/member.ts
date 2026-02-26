@@ -3,6 +3,7 @@ export interface Member {
   name: string
   cohort: number
   isActive: boolean
+  isScheduleConfirmed: boolean
   createdAt: string
 }
 

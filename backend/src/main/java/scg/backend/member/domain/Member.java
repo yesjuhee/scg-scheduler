@@ -34,6 +34,9 @@ public class Member {
     @Column(nullable = false)
     private Boolean isActive = true;
 
+    @Column(nullable = false)
+    private Boolean isScheduleConfirmed = false;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -51,8 +54,16 @@ public class Member {
     public void deactivate() {
         this.isActive = false;
     }
-    
+
     public boolean isActive() {
         return this.isActive;
+    }
+
+    public void confirmSchedule() {
+        this.isScheduleConfirmed = true;
+    }
+
+    public void unconfirmSchedule() {
+        this.isScheduleConfirmed = false;
     }
 }

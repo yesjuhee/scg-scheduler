@@ -4,7 +4,7 @@ import scg.backend.member.domain.Member;
 
 import java.time.LocalDateTime;
 
-public record MemberResponse(Long id, String name, Integer cohort, Boolean isActive, LocalDateTime createdAt) {
+public record MemberResponse(Long id, String name, Integer cohort, Boolean isActive, Boolean isScheduleConfirmed, LocalDateTime createdAt) {
 
     public MemberResponse(final Member member) {
         this(
@@ -12,6 +12,7 @@ public record MemberResponse(Long id, String name, Integer cohort, Boolean isAct
                 member.getName(),
                 member.getCohort(),
                 member.getIsActive(),
+                member.getIsScheduleConfirmed(),
                 member.getCreatedAt()
         );
     }

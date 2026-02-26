@@ -24,6 +24,9 @@ export function AssignmentView() {
   const { data: assignments = [] } = useAssignments(semester)
   const { data: members = [] } = useMembers(true)
 
+  const confirmedMemberIds = new Set(members.filter(m => m.isScheduleConfirmed).map(m => m.id))
+  const filteredAvailabilities = availabilities.filter(a => !confirmedMemberIds.has(a.memberId))
+
   const handleSelect = (dayOfWeek: DayOfWeek, timeSlot: TimeSlot) => {
     setSelectedSlot(prev =>
       prev?.dayOfWeek === dayOfWeek && prev?.timeSlot === timeSlot ? null : { dayOfWeek, timeSlot }
@@ -66,7 +69,7 @@ export function AssignmentView() {
       <div className="flex gap-6 items-start">
         <div className="flex-1 min-w-0">
           <AssignmentHeatmap
-            availabilities={availabilities}
+            availabilities={filteredAvailabilities}
             assignments={assignments}
             viewMode={viewMode}
             selectedSlot={selectedSlot}
@@ -78,7 +81,7 @@ export function AssignmentView() {
               dayOfWeek={selectedSlot.dayOfWeek}
               timeSlot={selectedSlot.timeSlot}
               semester={semester}
-              availabilities={availabilities}
+              availabilities={filteredAvailabilities}
               assignments={assignments}
               members={members}
             />

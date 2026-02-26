@@ -13,4 +13,10 @@ export const memberApi = {
 
   delete: (id: string) =>
     apiClient.delete(`/members/${id}`),
+
+  confirmSchedule: (id: number) =>
+    apiClient.patch<Member>(`/members/${id}/confirm-schedule`).then(r => r.data),
+
+  unconfirmSchedule: (id: number) =>
+    apiClient.patch<Member>(`/members/${id}/unconfirm-schedule`).then(r => r.data),
 }

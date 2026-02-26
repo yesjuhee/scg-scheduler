@@ -48,4 +48,20 @@ public class MemberService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         member.deactivate();
     }
+
+    @Transactional
+    public MemberResponse confirmMemberSchedule(final Long id) {
+        final Member member = memberRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        member.confirmSchedule();
+        return new MemberResponse(member);
+    }
+
+    @Transactional
+    public MemberResponse unconfirmMemberSchedule(final Long id) {
+        final Member member = memberRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+        member.unconfirmSchedule();
+        return new MemberResponse(member);
+    }
 }
