@@ -48,6 +48,9 @@ export function AssignmentPanel({
     a => a.dayOfWeek === dayOfWeek && a.timeSlot === timeSlot
   )
   const assignedMemberIds = new Set(slotAssignments.map(a => a.memberId))
+  const preferredMemberIds = new Set(
+    slotAvailabilities.filter(a => a.isPreferred).map(a => a.memberId)
+  )
 
   const availableMembers = slotAvailabilities
     .map(a => {
@@ -78,7 +81,10 @@ export function AssignmentPanel({
           <ul className="space-y-2">
             {slotAssignments.map(a => (
               <li key={a.id} className="flex items-center justify-between text-sm">
-                <span className="text-gray-700">{a.memberName}</span>
+                <span className="text-gray-700">
+                  {a.memberName}
+                  {preferredMemberIds.has(a.memberId) && <span className="ml-1 text-yellow-500">⭐</span>}
+                </span>
                 <button
                   onClick={() => handleDelete(a.id)}
                   disabled={deleteAssignment.isPending}
