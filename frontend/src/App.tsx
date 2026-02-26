@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { AvailabilityEditor } from './components/availability/AvailabilityEditor'
+import { AssignmentView } from './components/assignment/AssignmentView'
 import { MemberList } from './components/member/MemberList'
 
-type Tab = 'members' | 'availability'
+type Tab = 'members' | 'availability' | 'assignment'
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'members', label: '회원 관리' },
   { key: 'availability', label: '가용시간 관리' },
+  { key: 'assignment', label: '시간표 편성' },
 ]
 
 function App() {
@@ -34,6 +36,7 @@ function App() {
 
       {tab === 'members' && <MemberList />}
       {tab === 'availability' && <AvailabilityEditor />}
+      {tab === 'assignment' && <AssignmentView />}
     </div>
   )
 }

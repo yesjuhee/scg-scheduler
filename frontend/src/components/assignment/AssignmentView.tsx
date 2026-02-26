@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { useAvailabilities } from '../../hooks/useAvailability'
+import { useAssignments } from '../../hooks/useAssignment'
+import { useMembers } from '../../hooks/useMember'
+import type { DayOfWeek, TimeSlot } from '../../types/availability'
+import { AssignmentHeatmap } from './AssignmentHeatmap'
+import { AssignmentPanel } from './AssignmentPanel'
+
+type ViewMode = 'availability' | 'preferred' | 'assignment'
+
+const VIEW_MODES: { key: ViewMode; label: string }[] = [
+  { key: 'availability', label: '가용' },
+  { key: 'preferred', label: '선호' },
+  { key: 'assignment', label: '배정' },
+]
+
+export function AssignmentView() {
+  const [semester, setSemester] = useState('2026-1')
+  const [viewMode, setViewMode] = useState<ViewMode>('availability')
+  const [selectedSlot, setSelectedSlot] = useState<{ dayOfWeek: DayOfWeek; timeSlot: TimeSlot } | null>(null)
+
+  const { data: availabilities = [] } = useAvailabilities(semester)
+  const { data: assignments = [] } = useAssignments(semester)
+  const { data: members = [] } = useMembers(true)
+
+  const handleSelect = (dayOfWeek: DayOfWeek, timeSlot: TimeSlot) => {
+    setSelectedSlot(prev =>
+      prev?.dayOfWeek === dayOfWeek && prev?.timeSlot === timeSlot ? null : { dayOfWeek, timeSlot }
+    )
+  }
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">시간표 편성</h1>
+
+      <div className="flex items-center gap-4 mb-4">
+        <div>
+          <label className="text-sm text-gray-600 mr-2">학기</label>
+          <input
+            type="text"
+            value={semester}
+            onChange={e => setSemester(e.target.value)}
+            placeholder="예: 2026-1"
+            className="border border-gray-300 rounded px-2 py-1 text-sm w-24"
+          />
+        </div>
+
+        <div className="flex rounded border border-gray-200 overflow-hidden">
+          {VIEW_MODES.map(mode => (
+            <button
+              key={mode.key}
+              onClick={() => setViewMode(mode.key)}
+              className={`px-3 py-1 text-sm transition-colors ${
+                viewMode === mode.key
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <AssignmentHeatmap
+        availabilities={availabilities}
+        assignments={assignments}
+        viewMode={viewMode}
+        selectedSlot={selectedSlot}
+        onSelect={handleSelect}
+      />
+
+      {selectedSlot && (
+        <AssignmentPanel
+          dayOfWeek={selectedSlot.dayOfWeek}
+          timeSlot={selectedSlot.timeSlot}
+          semester={semester}
+          availabilities={availabilities}
+          assignments={assignments}
+          members={members}
+        />
+      )}
+    </div>
+  )
+}

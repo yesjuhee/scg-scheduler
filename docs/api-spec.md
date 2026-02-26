@@ -301,3 +301,144 @@
 | ------------------------- | ---- | ------------------------------ |
 | MEMBER_NOT_FOUND          | 404  | 해당 ID의 회원 없음            |
 | INVALID_SEMESTER_FORMAT   | 400  | 학기 형식 오류 (예: "2026-1")  |
+
+---
+
+## Assignment (배정)
+
+### 엔티티
+
+| 필드        | 타입          | 설명                      |
+| ----------- | ------------- | ------------------------- |
+| id          | Long          | PK                        |
+| memberId    | Long          | FK → Member               |
+| memberName  | String        | 회원 이름                 |
+| dayOfWeek   | Enum          | MON, TUE, WED, THU, FRI  |
+| timeSlot    | Enum          | SLOT_1, SLOT_2, SLOT_3, SLOT_4, SLOT_5 |
+| semester    | String        | 학기 (예: "2026-1")       |
+| isConfirmed | Boolean       | 확정 여부                 |
+| assignedAt  | LocalDateTime | 배정 일시                 |
+
+### API 목록
+
+| 메서드 | 경로                             | 설명             |
+| ------ | -------------------------------- | ---------------- |
+| GET    | /api/v1/assignments              | 학기별 배정 목록 |
+| POST   | /api/v1/assignments              | 배정 생성        |
+| DELETE | /api/v1/assignments/{id}         | 배정 취소        |
+| PUT    | /api/v1/assignments/{id}/confirm | 배정 확정        |
+
+---
+
+### GET /api/v1/assignments
+
+학기 내 전체 배정 목록을 조회한다. 히트맵 렌더링에 사용한다.
+
+**Query Parameters**
+
+| 파라미터 | 타입   | 필수 | 설명              |
+| -------- | ------ | ---- | ----------------- |
+| semester | String | Y    | 학기 (예: 2026-1) |
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "memberId": 1,
+    "memberName": "홍길동",
+    "dayOfWeek": "MON",
+    "timeSlot": "SLOT_1",
+    "semester": "2026-1",
+    "isConfirmed": false,
+    "assignedAt": "2026-02-26T10:00:00"
+  }
+]
+```
+
+---
+
+### POST /api/v1/assignments
+
+회원을 특정 타임에 배정한다.
+
+**Request Body**
+```json
+{
+  "memberId": 1,
+  "dayOfWeek": "MON",
+  "timeSlot": "SLOT_1",
+  "semester": "2026-1"
+}
+```
+
+| 필드      | 타입   | 필수 | 설명      |
+| --------- | ------ | ---- | --------- |
+| memberId  | Long   | Y    | 회원 PK   |
+| dayOfWeek | Enum   | Y    | MON~FRI   |
+| timeSlot  | Enum   | Y    | SLOT_1~5  |
+| semester  | String | Y    | 학기      |
+
+**Response 201**
+```json
+{
+  "id": 1,
+  "memberId": 1,
+  "memberName": "홍길동",
+  "dayOfWeek": "MON",
+  "timeSlot": "SLOT_1",
+  "semester": "2026-1",
+  "isConfirmed": false,
+  "assignedAt": "2026-02-26T10:00:00"
+}
+```
+
+---
+
+### DELETE /api/v1/assignments/{id}
+
+배정을 취소한다.
+
+**Path Parameters**
+
+| 파라미터 | 타입 | 설명     |
+| -------- | ---- | -------- |
+| id       | Long | 배정 PK  |
+
+**Response 204** (No Content)
+
+---
+
+### PUT /api/v1/assignments/{id}/confirm
+
+배정을 확정한다 (`isConfirmed = true`).
+
+**Path Parameters**
+
+| 파라미터 | 타입 | 설명     |
+| -------- | ---- | -------- |
+| id       | Long | 배정 PK  |
+
+**Response 200**
+```json
+{
+  "id": 1,
+  "memberId": 1,
+  "memberName": "홍길동",
+  "dayOfWeek": "MON",
+  "timeSlot": "SLOT_1",
+  "semester": "2026-1",
+  "isConfirmed": true,
+  "assignedAt": "2026-02-26T10:00:00"
+}
+```
+
+---
+
+### 에러 코드
+
+| 코드                 | HTTP | 설명                           |
+| -------------------- | ---- | ------------------------------ |
+| ASSIGNMENT_NOT_FOUND | 404  | 해당 ID의 배정 없음            |
+| MEMBER_NOT_AVAILABLE | 400  | 해당 타임에 가용시간 없는 회원 |
+| DUPLICATE_ASSIGNMENT | 400  | 이미 해당 타임에 배정된 회원   |
