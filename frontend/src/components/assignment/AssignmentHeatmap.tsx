@@ -9,12 +9,17 @@ const DAYS: { key: DayOfWeek; label: string }[] = [
   { key: 'FRI', label: '금' },
 ]
 
-const SLOTS: { key: TimeSlot; label: string }[] = [
-  { key: 'SLOT_1', label: '09:00~10:15' },
-  { key: 'SLOT_2', label: '10:30~11:45' },
-  { key: 'SLOT_3', label: '13:30~14:45' },
-  { key: 'SLOT_4', label: '15:00~16:15' },
-  { key: 'SLOT_5', label: '16:30~17:45' },
+type GridRow =
+  | { type: 'slot'; key: TimeSlot; label: string }
+  | { type: 'break'; label: string }
+
+const ROWS: GridRow[] = [
+  { type: 'slot', key: 'SLOT_1', label: '09:00~10:15' },
+  { type: 'slot', key: 'SLOT_2', label: '10:30~11:45' },
+  { type: 'break', label: '12:00~13:15' },
+  { type: 'slot', key: 'SLOT_3', label: '13:30~14:45' },
+  { type: 'slot', key: 'SLOT_4', label: '15:00~16:15' },
+  { type: 'slot', key: 'SLOT_5', label: '16:30~17:45' },
 ]
 
 type ViewMode = 'availability' | 'preferred' | 'assignment'
@@ -41,10 +46,15 @@ function getCellColor(count: number, viewMode: ViewMode): string {
     if (count >= 2) return 'bg-yellow-200 border-yellow-300'
     return 'bg-yellow-100 border-yellow-200'
   }
-  // assignment
-  if (count >= 3) return 'bg-green-400 border-green-500'
-  if (count >= 2) return 'bg-green-300 border-green-400'
-  return 'bg-green-200 border-green-300'
+  return 'bg-white border-gray-200'
+}
+
+function getMemberColor(memberId: number): { backgroundColor: string; color: string } {
+  const hue = (memberId * 137.508) % 360
+  return {
+    backgroundColor: `hsl(${hue}, 65%, 88%)`,
+    color: `hsl(${hue}, 60%, 30%)`,
+  }
 }
 
 export function AssignmentHeatmap({
@@ -68,46 +78,86 @@ export function AssignmentHeatmap({
           </tr>
         </thead>
         <tbody>
-          {SLOTS.map(slot => (
-            <tr key={slot.key}>
-              <td className="px-2 py-1 text-xs text-gray-500 whitespace-nowrap">{slot.label}</td>
-              {DAYS.map(day => {
-                const key = `${day.key}-${slot.key}`
-                const isSelected =
-                  selectedSlot?.dayOfWeek === day.key && selectedSlot?.timeSlot === slot.key
+          {ROWS.map(row => {
+            if (row.type === 'break') {
+              return (
+                <tr key="break">
+                  <td className="px-2 py-1 text-xs text-gray-400 whitespace-nowrap">{row.label}</td>
+                  {DAYS.map(day => (
+                    <td key={day.key} className="p-1">
+                      <div className="w-full h-10 rounded border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center">
+                        <span className="text-xs text-gray-400">점심</span>
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              )
+            }
 
-                let count = 0
+            const slot = row
+            return (
+              <tr key={slot.key}>
+                <td className="px-2 py-1 text-xs text-gray-500 whitespace-nowrap">{slot.label}</td>
+                {DAYS.map(day => {
+                  const key = `${day.key}-${slot.key}`
+                  const isSelected =
+                    selectedSlot?.dayOfWeek === day.key && selectedSlot?.timeSlot === slot.key
 
-                if (viewMode === 'availability') {
-                  count = availabilities.filter(
-                    a => a.dayOfWeek === day.key && a.timeSlot === slot.key
-                  ).length
-                } else if (viewMode === 'preferred') {
-                  count = availabilities.filter(
-                    a => a.dayOfWeek === day.key && a.timeSlot === slot.key && a.isPreferred
-                  ).length
-                } else {
-                  count = assignments.filter(
-                    a => a.dayOfWeek === day.key && a.timeSlot === slot.key
-                  ).length
-                }
+                  if (viewMode === 'assignment') {
+                    const assignedMembers = assignments.filter(
+                      a => a.dayOfWeek === day.key && a.timeSlot === slot.key
+                    )
+                    return (
+                      <td key={key} className="p-1">
+                        <button
+                          onClick={() => onSelect(day.key, slot.key)}
+                          className={`w-full min-h-10 rounded border border-gray-200 transition-colors cursor-pointer flex flex-col gap-0.5 p-1 ${isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : 'hover:bg-gray-50'}`}
+                        >
+                          {assignedMembers.map(m => {
+                            const colorStyle = getMemberColor(m.memberId)
+                            return (
+                              <span
+                                key={m.id}
+                                style={colorStyle}
+                                className="px-1 py-0.5 rounded text-xs font-medium truncate w-full text-center"
+                              >
+                                {m.memberName}
+                              </span>
+                            )
+                          })}
+                        </button>
+                      </td>
+                    )
+                  }
 
-                const colorClass = getCellColor(count, viewMode)
-                const selectedClass = isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : ''
+                  let count = 0
+                  if (viewMode === 'availability') {
+                    count = availabilities.filter(
+                      a => a.dayOfWeek === day.key && a.timeSlot === slot.key
+                    ).length
+                  } else {
+                    count = availabilities.filter(
+                      a => a.dayOfWeek === day.key && a.timeSlot === slot.key && a.isPreferred
+                    ).length
+                  }
 
-                return (
-                  <td key={key} className="p-1">
-                    <button
-                      onClick={() => onSelect(day.key, slot.key)}
-                      className={`w-full h-10 rounded border text-xs font-medium transition-colors cursor-pointer ${colorClass} ${selectedClass}`}
-                    >
-                      {count > 0 ? count : ''}
-                    </button>
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
+                  const colorClass = getCellColor(count, viewMode)
+                  const selectedClass = isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : ''
+
+                  return (
+                    <td key={key} className="p-1">
+                      <button
+                        onClick={() => onSelect(day.key, slot.key)}
+                        className={`w-full h-10 rounded border text-xs font-medium transition-colors cursor-pointer ${colorClass} ${selectedClass}`}
+                      >
+                        {count > 0 ? count : ''}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>
