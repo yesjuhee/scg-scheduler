@@ -27,6 +27,22 @@ export function AvailabilityEditor() {
     }
   }, [memberAvailabilities])
 
+  const handleDragSet = (dayOfWeek: DayOfWeek, timeSlot: TimeSlot, action: 'add' | 'promote' | 'remove') => {
+    setSlots(prev => {
+      const idx = prev.findIndex(s => s.dayOfWeek === dayOfWeek && s.timeSlot === timeSlot)
+      if (action === 'add' && idx === -1) {
+        return [...prev, { dayOfWeek, timeSlot, isPreferred: false }]
+      }
+      if (action === 'promote' && idx !== -1 && !prev[idx].isPreferred) {
+        return prev.map((s, i) => (i === idx ? { ...s, isPreferred: true } : s))
+      }
+      if (action === 'remove' && idx !== -1) {
+        return prev.filter((_, i) => i !== idx)
+      }
+      return prev
+    })
+  }
+
   const handleToggle = (dayOfWeek: DayOfWeek, timeSlot: TimeSlot) => {
     setSlots(prev => {
       const idx = prev.findIndex(s => s.dayOfWeek === dayOfWeek && s.timeSlot === timeSlot)
@@ -97,7 +113,7 @@ export function AvailabilityEditor() {
             </span>
           </div>
 
-          <TimeGrid slots={slots} onToggle={handleToggle} />
+          <TimeGrid slots={slots} onToggle={handleToggle} onDragSet={handleDragSet} />
 
           <div className="mt-4">
             <button
