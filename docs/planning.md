@@ -18,14 +18,14 @@ SCG 운영진이 활동 회원들의 상주 시간표를 효율적으로 생성/
 
 ```
 Member (회원)
-├── id: UUID
+├── id: Long
 ├── name: String
 ├── cohort: Integer (기수: 25~31)
 ├── isActive: Boolean (활동 회원 여부)
 └── createdAt: DateTime
 
 Availability (가용 시간)
-├── id: UUID
+├── id: Long
 ├── memberId: FK → Member
 ├── dayOfWeek: Enum (MON, TUE, WED, THU, FRI)
 ├── timeSlot: Enum (SLOT_1 ~ SLOT_5)
@@ -33,7 +33,7 @@ Availability (가용 시간)
 └── semester: String (예: "2026-1")
 
 Assignment (상주 배정)
-├── id: UUID
+├── id: Long
 ├── memberId: FK → Member
 ├── dayOfWeek: Enum
 ├── timeSlot: Enum

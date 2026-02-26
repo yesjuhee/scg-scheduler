@@ -10,7 +10,6 @@ import scg.backend.member.dto.MemberUpdateRequest;
 import scg.backend.member.service.MemberService;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/members")
@@ -30,12 +29,12 @@ public class MemberController {
     }
 
     @PutMapping("/{id}")
-    public MemberResponse updateMember(@PathVariable UUID id, @RequestBody MemberUpdateRequest request) {
+    public MemberResponse updateMember(@PathVariable Long id, @RequestBody MemberUpdateRequest request) {
         return memberService.updateMember(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMember(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteMember(@PathVariable Long id) {
         memberService.deleteMember(id);
         return ResponseEntity.noContent().build();
     }

@@ -12,7 +12,6 @@ import scg.backend.member.dto.MemberUpdateRequest;
 import scg.backend.member.repository.MemberRepository;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -35,7 +34,7 @@ public class MemberService {
     }
 
     @Transactional
-    public MemberResponse updateMember(UUID id, MemberUpdateRequest request) {
+    public MemberResponse updateMember(Long id, MemberUpdateRequest request) {
         Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         member.update(request.name(), request.cohort());
@@ -43,7 +42,7 @@ public class MemberService {
     }
 
     @Transactional
-    public void deleteMember(UUID id) {
+    public void deleteMember(Long id) {
         Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
         member.deactivate();

@@ -9,13 +9,13 @@
 
 ### 엔티티
 
-| 필드      | 타입             | 설명                  |
-| --------- | ---------------- | --------------------- |
-| id        | UUID             | PK                    |
-| name      | String           | 회원 이름             |
-| cohort    | Integer          | 기수 (25~31)          |
-| isActive  | Boolean          | 활동 회원 여부        |
-| createdAt | LocalDateTime    | 가입일시              |
+| 필드      | 타입          | 설명                  |
+| --------- | ------------- | --------------------- |
+| id        | Long          | PK                    |
+| name      | String        | 회원 이름             |
+| cohort    | Integer       | 기수 (25~31)          |
+| isActive  | Boolean       | 활동 회원 여부        |
+| createdAt | LocalDateTime | 가입일시              |
 
 ### API 목록
 
@@ -42,7 +42,7 @@
 ```json
 [
   {
-    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "id": 1,
     "name": "홍길동",
     "cohort": 30,
     "isActive": true,
@@ -73,7 +73,7 @@
 **Response 201**
 ```json
 {
-  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "id": 1,
   "name": "홍길동",
   "cohort": 30,
   "isActive": true,
@@ -91,7 +91,7 @@
 
 | 파라미터 | 타입 | 설명     |
 | -------- | ---- | -------- |
-| id       | UUID | 회원 PK  |
+| id       | Long | 회원 PK  |
 
 **Request Body**
 ```json
@@ -109,7 +109,7 @@
 **Response 200**
 ```json
 {
-  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "id": 1,
   "name": "홍길동",
   "cohort": 31,
   "isActive": true,
@@ -127,7 +127,7 @@
 
 | 파라미터 | 타입 | 설명     |
 | -------- | ---- | -------- |
-| id       | UUID | 회원 PK  |
+| id       | Long | 회원 PK  |
 
 **Response 204** (No Content)
 
@@ -146,3 +146,158 @@
   "message": "회원을 찾을 수 없습니다."
 }
 ```
+
+---
+
+## Availability (가용 시간)
+
+### 엔티티
+
+| 필드       | 타입    | 설명                              |
+| ---------- | ------- | --------------------------------- |
+| id         | Long    | PK                                |
+| memberId   | Long    | FK → Member                       |
+| dayOfWeek  | Enum    | MON, TUE, WED, THU, FRI          |
+| timeSlot   | Enum    | SLOT_1, SLOT_2, SLOT_3, SLOT_4, SLOT_5 |
+| isPreferred| Boolean | 선호 시간 여부                    |
+| semester   | String  | 학기 (예: "2026-1")               |
+
+### Enum 정의
+
+**DayOfWeek**: `MON` `TUE` `WED` `THU` `FRI`
+
+**TimeSlot**
+
+| 값     | 시간          |
+| ------ | ------------- |
+| SLOT_1 | 09:00 ~ 10:15 |
+| SLOT_2 | 10:30 ~ 11:45 |
+| SLOT_3 | 13:30 ~ 14:45 |
+| SLOT_4 | 15:00 ~ 16:15 |
+| SLOT_5 | 16:30 ~ 17:45 |
+
+### API 목록
+
+| 메서드 | 경로                                        | 설명                              |
+| ------ | ------------------------------------------- | --------------------------------- |
+| GET    | /api/v1/availabilities                      | 학기별 전체 가용시간 조회 (히트맵용) |
+| GET    | /api/v1/members/{memberId}/availabilities   | 회원별 가용시간 조회              |
+| PUT    | /api/v1/members/{memberId}/availabilities   | 회원 가용시간 일괄 저장           |
+
+> 그리드 UI 특성상 개별 생성/수정 대신 **일괄 저장(PUT)** 방식으로 설계. PUT 시 해당 회원+학기의 기존 데이터를 전부 교체한다.
+
+---
+
+### GET /api/v1/availabilities
+
+학기 내 전체 회원의 가용시간을 조회한다. 히트맵 렌더링에 사용한다.
+
+**Query Parameters**
+
+| 파라미터 | 타입   | 필수 | 설명              |
+| -------- | ------ | ---- | ----------------- |
+| semester | String | Y    | 학기 (예: 2026-1) |
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "memberId": 1,
+    "memberName": "홍길동",
+    "dayOfWeek": "MON",
+    "timeSlot": "SLOT_1",
+    "isPreferred": true,
+    "semester": "2026-1"
+  }
+]
+```
+
+---
+
+### GET /api/v1/members/{memberId}/availabilities
+
+특정 회원의 가용시간을 조회한다. 그리드 편집기 초기 상태 로딩에 사용한다.
+
+**Path Parameters**
+
+| 파라미터 | 타입 | 설명     |
+| -------- | ---- | -------- |
+| memberId | Long | 회원 PK  |
+
+**Query Parameters**
+
+| 파라미터 | 타입   | 필수 | 설명              |
+| -------- | ------ | ---- | ----------------- |
+| semester | String | Y    | 학기 (예: 2026-1) |
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "memberId": 1,
+    "memberName": "홍길동",
+    "dayOfWeek": "MON",
+    "timeSlot": "SLOT_1",
+    "isPreferred": true,
+    "semester": "2026-1"
+  }
+]
+```
+
+---
+
+### PUT /api/v1/members/{memberId}/availabilities
+
+회원의 가용시간을 일괄 저장한다. 해당 회원+학기의 기존 데이터를 모두 삭제하고 새 데이터로 교체한다.
+
+**Path Parameters**
+
+| 파라미터 | 타입 | 설명     |
+| -------- | ---- | -------- |
+| memberId | Long | 회원 PK  |
+
+**Request Body**
+```json
+{
+  "semester": "2026-1",
+  "slots": [
+    { "dayOfWeek": "MON", "timeSlot": "SLOT_1", "isPreferred": true },
+    { "dayOfWeek": "MON", "timeSlot": "SLOT_2", "isPreferred": false },
+    { "dayOfWeek": "TUE", "timeSlot": "SLOT_3", "isPreferred": true }
+  ]
+}
+```
+
+| 필드              | 타입    | 필수 | 설명                    |
+| ----------------- | ------- | ---- | ----------------------- |
+| semester          | String  | Y    | 학기                    |
+| slots             | Array   | Y    | 가용시간 목록 (비어있으면 전체 삭제) |
+| slots[].dayOfWeek | Enum    | Y    | MON~FRI                 |
+| slots[].timeSlot  | Enum    | Y    | SLOT_1~SLOT_5           |
+| slots[].isPreferred| Boolean| Y    | 선호 시간 여부          |
+
+**Response 200**
+```json
+[
+  {
+    "id": 1,
+    "memberId": 1,
+    "memberName": "홍길동",
+    "dayOfWeek": "MON",
+    "timeSlot": "SLOT_1",
+    "isPreferred": true,
+    "semester": "2026-1"
+  }
+]
+```
+
+---
+
+### 에러 코드
+
+| 코드                      | HTTP | 설명                           |
+| ------------------------- | ---- | ------------------------------ |
+| MEMBER_NOT_FOUND          | 404  | 해당 ID의 회원 없음            |
+| INVALID_SEMESTER_FORMAT   | 400  | 학기 형식 오류 (예: "2026-1")  |
