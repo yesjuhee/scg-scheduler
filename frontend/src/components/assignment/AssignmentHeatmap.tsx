@@ -29,6 +29,7 @@ interface AssignmentHeatmapProps {
   assignments: AssignmentResponse[]
   viewMode: ViewMode
   selectedSlot: { dayOfWeek: DayOfWeek; timeSlot: TimeSlot } | null
+  selectedMemberId: number | null
   onSelect: (dayOfWeek: DayOfWeek, timeSlot: TimeSlot) => void
 }
 
@@ -62,6 +63,7 @@ export function AssignmentHeatmap({
   assignments,
   viewMode,
   selectedSlot,
+  selectedMemberId,
   onSelect,
 }: AssignmentHeatmapProps) {
   return (
@@ -115,11 +117,15 @@ export function AssignmentHeatmap({
                         >
                           {assignedMembers.map(m => {
                             const colorStyle = getMemberColor(m.memberId)
+                            const isHighlighted = selectedMemberId === m.memberId
+                            const isDimmed = selectedMemberId !== null && !isHighlighted
                             return (
                               <span
                                 key={m.id}
                                 style={colorStyle}
-                                className="px-1 py-0.5 rounded text-xs font-medium truncate w-full text-center"
+                                className={`px-1 py-0.5 rounded text-xs font-medium truncate w-full text-center transition-opacity ${
+                                  isHighlighted ? 'ring-2 ring-blue-500 ring-offset-1' : ''
+                                } ${isDimmed ? 'opacity-30' : ''}`}
                               >
                                 {m.memberName}
                               </span>
@@ -144,11 +150,19 @@ export function AssignmentHeatmap({
                   const colorClass = getCellColor(count, viewMode)
                   const selectedClass = isSelected ? 'ring-2 ring-offset-1 ring-blue-500' : ''
 
+                  const hasMember = selectedMemberId !== null && availabilities.some(
+                    a => a.dayOfWeek === day.key && a.timeSlot === slot.key && a.memberId === selectedMemberId
+                      && (viewMode === 'availability' || a.isPreferred)
+                  )
+                  const memberHighlight = selectedMemberId !== null
+                    ? hasMember ? 'ring-2 ring-offset-1 ring-blue-400' : 'opacity-40'
+                    : ''
+
                   return (
                     <td key={key} className="p-1">
                       <button
                         onClick={() => onSelect(day.key, slot.key)}
-                        className={`w-full h-10 rounded border text-xs font-medium transition-colors cursor-pointer ${colorClass} ${selectedClass}`}
+                        className={`w-full h-10 rounded border text-xs font-medium transition-all cursor-pointer ${colorClass} ${selectedClass} ${memberHighlight}`}
                       >
                         {count > 0 ? count : ''}
                       </button>

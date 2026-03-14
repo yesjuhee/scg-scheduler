@@ -19,6 +19,7 @@ export function AssignmentView() {
   const [semester, setSemester] = useState('2026-1')
   const [viewMode, setViewMode] = useState<ViewMode>('availability')
   const [selectedSlot, setSelectedSlot] = useState<{ dayOfWeek: DayOfWeek; timeSlot: TimeSlot } | null>(null)
+  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
 
   const { data: availabilities = [] } = useAvailabilities(semester)
   const { data: assignments = [] } = useAssignments(semester)
@@ -73,6 +74,7 @@ export function AssignmentView() {
             assignments={assignments}
             viewMode={viewMode}
             selectedSlot={selectedSlot}
+            selectedMemberId={selectedMemberId}
             onSelect={handleSelect}
           />
 
@@ -89,7 +91,12 @@ export function AssignmentView() {
         </div>
 
         <div className="w-52 shrink-0">
-          <MemberAssignmentSummary assignments={assignments} members={members} />
+          <MemberAssignmentSummary
+            assignments={assignments}
+            members={members}
+            selectedMemberId={selectedMemberId}
+            onSelectMember={setSelectedMemberId}
+          />
         </div>
       </div>
     </div>
