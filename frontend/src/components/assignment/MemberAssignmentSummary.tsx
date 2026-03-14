@@ -5,9 +5,11 @@ import type { Member } from '../../types/member'
 interface MemberAssignmentSummaryProps {
   assignments: AssignmentResponse[]
   members: Member[]
+  selectedMemberId: number | null
+  onSelectMember: (id: number | null) => void
 }
 
-export function MemberAssignmentSummary({ assignments, members }: MemberAssignmentSummaryProps) {
+export function MemberAssignmentSummary({ assignments, members, selectedMemberId, onSelectMember }: MemberAssignmentSummaryProps) {
   const { mutate: confirmSchedule } = useConfirmMemberSchedule()
   const { mutate: unconfirmSchedule } = useUnconfirmMemberSchedule()
 
@@ -16,9 +18,12 @@ export function MemberAssignmentSummary({ assignments, members }: MemberAssignme
     return acc
   }, {})
 
-  const sorted = [...members].sort((a, b) =>
-    a.cohort !== b.cohort ? a.cohort - b.cohort : a.name.localeCompare(b.name)
-  )
+  const sorted = [...members].sort((a, b) => {
+    if (a.isScheduleConfirmed !== b.isScheduleConfirmed) {
+      return a.isScheduleConfirmed ? 1 : -1
+    }
+    return a.cohort !== b.cohort ? a.cohort - b.cohort : a.name.localeCompare(b.name)
+  })
 
   const cardBg = (member: Member, total: number) => {
     if (member.isScheduleConfirmed) return 'bg-gray-100 text-gray-400'
@@ -36,7 +41,12 @@ export function MemberAssignmentSummary({ assignments, members }: MemberAssignme
           return (
             <li
               key={member.id}
-              className={`${cardBg(member, total)} border border-gray-200 rounded px-3 py-1.5`}
+              onClick={() => onSelectMember(member.id === selectedMemberId ? null : member.id)}
+              className={`${cardBg(member, total)} border rounded px-3 py-1.5 cursor-pointer transition-all ${
+                member.id === selectedMemberId
+                  ? 'border-blue-500 ring-2 ring-blue-500'
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium truncate">
@@ -47,14 +57,14 @@ export function MemberAssignmentSummary({ assignments, members }: MemberAssignme
                   <span className="text-xs">{total}타임</span>
                   {member.isScheduleConfirmed ? (
                     <button
-                      onClick={() => unconfirmSchedule(member.id)}
+                      onClick={(e) => { e.stopPropagation(); unconfirmSchedule(member.id) }}
                       className="text-xs px-1.5 py-0.5 rounded bg-gray-200 text-gray-500 hover:bg-gray-300 transition-colors"
                     >
                       취소
                     </button>
                   ) : (
                     <button
-                      onClick={() => confirmSchedule(member.id)}
+                      onClick={(e) => { e.stopPropagation(); confirmSchedule(member.id) }}
                       className="text-xs px-1.5 py-0.5 rounded bg-blue-100 text-blue-600 hover:bg-blue-200 transition-colors"
                     >
                       확정
